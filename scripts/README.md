@@ -30,11 +30,11 @@ entre mayúsculas y minúsculas. Las equivalencias no obvias están explícitas:
 `Melito Alto`, `Las_Mercedes` → `Finca Las Mercedes`, `LasPlatasI` → `Las Platas`
 y `SantaRosaPalmares` → `Santa Rosa de los Palmares`.
 
-Los marcadores del mapa se toman de `puntos` usando el campo `campo_punto`
-(`name` en la capa oficial), no del interior del radio de influencia. Si un
-sitio no tiene un punto fuente coincidente, se avisa y se conserva como fallback
-un punto representativo de su área. `nombre_punto` permite declarar alias de la
-capa; por ejemplo, Melito Alto se enlaza con `Mellito AltoT`.
+Los marcadores del mapa general se toman exclusivamente del inventario KMZ,
+exportado a `data/volcanes.geojson`. Generar productos InSAR no añade, mueve ni
+retira esos edificios. Los campos `puntos`, `campo_punto` y `nombre_punto`
+conservan su función auxiliar en el procesamiento; el punto calculado por ese
+proceso no sustituye las coordenadas publicadas del inventario.
 
 Revisa esas correspondencias al añadir o renombrar sitios. Si se añade otra
 órbita para el mismo volcán, asigna otro ID y carpeta de salida: las series LOS
@@ -43,8 +43,9 @@ pon `"flujos": null` en el archivo de configuración.
 
 ## Puntos del KMZ
 
-El mapa general y el contador de edificios usan `data/volcanes.geojson`. Para
-actualizar ambos después de agregar o mover puntos, sincroniza el KMZ indicado
+El mapa general y el contador de edificios usan `data/volcanes.geojson`,
+independiente del catálogo de observaciones InSAR. Para actualizar el inventario
+después de agregar, mover o retirar edificios del KMZ, sincroniza el archivo indicado
 en `puntos_kmz` dentro de `volcanes_config.json`:
 
 ```bash
@@ -65,7 +66,7 @@ python scripts/automatizar_volcanes.py --simular
 ```
 
 Generar un GeoTIFF de la última fecha de **cada** volcán y su serie temporal
-completa, e integrarlos en `data/catalog.json` y `data/volcanes.geojson`:
+completa, e integrarlos en `data/catalog.json` conservando el inventario:
 
 ```bash
 python scripts/automatizar_volcanes.py
@@ -106,8 +107,9 @@ Por cada sitio se generan:
 - `data/series/<carpeta>.json`: promedio, mínimo y máximo en cm por fecha.
 - `data/areas/<carpeta>.geojson`, `data/metadata/<carpeta>.json` y, cuando existen
   flujos coincidentes, `data/flujos/<carpeta>.geojson`.
-- Catálogo y puntos del mapa: actualiza las entradas sin duplicarlas, conserva
-  las fechas anteriores y retira los sitios seleccionados cuya carpeta ya no existe.
+- Catálogo de observaciones: actualiza las entradas sin duplicarlas, conserva
+  las fechas anteriores y retira las observaciones de los sitios seleccionados
+  cuya carpeta ya no existe. `data/volcanes.geojson` permanece intacto.
 - `data/reporte_generacion.json`: generación, retiros y errores de la última ejecución.
 
 Las fechas se leen del dataset `date`. La grilla usa X/Y_FIRST y X/Y_STEP con
@@ -132,12 +134,18 @@ los resultados, usa el flujo habitual de commit y push para actualizar Pages.
 ## Carpetas de volcanes eliminadas
 
 Al ejecutar el lote, si ya no existe la carpeta de origen de un volcán configurado
-(por ejemplo, `asc463/Cacahual`), se retira su ID de `data/catalog.json` y de
-`data/volcanes.geojson`. Así deja de aparecer en el mapa y en el catálogo del portal.
+(por ejemplo, `asc463/Cacahual`), se retira únicamente su entrada de
+`data/catalog.json`. El edificio conserva su punto, nombre y coordenadas en
+`data/volcanes.geojson` y continúa visible en el mapa. La disponibilidad de
+monitoreo y los colores de los marcadores se calculan desde el catálogo InSAR
+y las estaciones sísmicas; al perder sus observaciones deja de figurar como
+monitoreado por InSAR.
+
 Los GeoTIFF, series, estadísticas y demás archivos generados se conservan como
-respaldo. El retiro se registra como `retirado`; si no figuraba en los índices,
-se registra como `ausente`. Si vuelve a crearse la carpeta con datos válidos,
-la siguiente ejecución vuelve a incorporar el volcán.
+respaldo. El retiro de observaciones se registra como `retirado`; si no tenía
+observaciones en el catálogo, se registra como `ausente`, aunque su edificio
+siga presente en el inventario. Si vuelve a crearse la carpeta con datos válidos,
+la siguiente ejecución vuelve a incorporar sus observaciones.
 
 La comprobación usa las correspondencias de `volcanes_config.json`: mantén la
 entrada del volcán en esa configuración hasta ejecutar el retiro. Quitar sólo
@@ -146,12 +154,13 @@ la entrada de la configuración no retira un volcán ya publicado.
 Si la carpeta del volcán existe pero falta `geo` o el HDF5, se conserva el volcán
 y se reporta un error. También se conserva si el disco, la carpeta de órbita o
 un enlace simbólico están inaccesibles. Una órbita accesible y vacía sí permite
-retirar todos sus volcanes configurados.
+retirar las observaciones de todos sus volcanes configurados, conservando los edificios.
 
 `--simular` muestra `por_retirar` sin modificar archivos. Los filtros `--orbita`
 y `--volcan` restringen tanto la generación como los retiros. Estos cambios se
 aplican al ejecutar el script; para reflejarlos en GitHub Pages, publica después
-los JSON actualizados.
+los JSON actualizados. Para retirar un edificio del inventario, actualiza el KMZ
+y ejecuta `sincronizar_puntos_kmz.py`; borrar una carpeta de procesamiento no lo elimina.
 
 ## Uso recurrente
 
@@ -175,4 +184,5 @@ python -m unittest discover -s tests -v
 
 Comprueban unidades, fecha de referencia, recorte, conservación de sitios y
 fechas al repetir la integración, rechazo de fechas o máscaras incompatibles,
-retiros, simulación, filtros y conservación ante orígenes inaccesibles.
+retiros de observaciones, conservación exacta del inventario durante generación
+y retiro, simulación, filtros y conservación ante orígenes inaccesibles.

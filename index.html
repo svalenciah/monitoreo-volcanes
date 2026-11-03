@@ -13,7 +13,7 @@
 
     <link
         rel="stylesheet"
-        href="./css/styles.css?v=20261002-monitoreo-combinado"
+        href="./css/styles.css?v=20261103-descarga-csv"
     >
 </head>
 
@@ -44,6 +44,11 @@
             <div class="nav-links" id="site-links">
                 <a href="./#resumen">Resumen</a>
                 <a href="./#mapa">Mapa</a>
+            </div>
+            <div class="volcano-nav">
+                <select id="volcano-select" aria-label="Ir a un volcán" disabled>
+                    <option value="" disabled selected>Ir a un volcán…</option>
+                </select>
             </div>
         </nav>
     </header>
@@ -82,7 +87,7 @@
 
                     <article class="stat-card">
                         <span>
-                            Monitoreados por InSAR
+                            Monitoreados con satélite
                         </span>
                         <strong id="stat-insar">
                             --
@@ -328,16 +333,16 @@
             <section class="time-series-section">
 
                 <div class="section-header">
-
-                    <h2>
-                        Evolución de la deformación acumulada promedio
-                    </h2>
-
-                    <p>
-                        Evolución temporal del desplazamiento promedio observado
-                        en la línea de vista del sensor (LOS).
-                    </p>
-
+                    <div class="section-copy">
+                        <h2>Evolución de la deformación acumulada promedio</h2>
+                        <p>
+                            Evolución temporal del desplazamiento promedio observado
+                            en la línea de vista del sensor (LOS).
+                        </p>
+                    </div>
+                    <button id="download-series" class="download-button" type="button" disabled>
+                        Descargar serie temporal en CSV
+                    </button>
                 </div>
 
                 <p
@@ -352,50 +357,6 @@
 
             </section>
 
-
-            <!-- =============================================
-                 INFORMACION TECNICA
-            ============================================== -->
-            <section class="technical-section">
-
-                <h2>
-                    Más información
-                </h2>
-
-                <div class="technical-grid">
-
-                    <article class="technical-item">
-                        <span>Satélite</span>
-                        <strong id="technical-sensor">--</strong>
-                    </article>
-
-                    <article class="technical-item">
-                        <span>Método</span>
-                        <strong id="technical-method">--</strong>
-                    </article>
-
-                    <article class="technical-item">
-                        <span>Procesamiento</span>
-                        <strong id="technical-processing">--</strong>
-                    </article>
-
-                    <article class="technical-item">
-                        <span>Geometría</span>
-                        <strong id="technical-geometry">--</strong>
-                    </article>
-
-                </div>
-
-                <p
-                    id="technical-note"
-                    class="technical-note"
-                >
-                    La información presentada tiene carácter informativo y
-                    corresponde a observaciones satelitales de cambios en la
-                    superficie.
-                </p>
-
-            </section>
 
         </main>
     </section>
@@ -427,7 +388,7 @@
 
     <script
         type="module"
-        src="./js/app.js?v=20261002-monitoreo-combinado"
+        src="./js/app.js?v=20261103-inventario-kmz"
     ></script>
 
 </body>

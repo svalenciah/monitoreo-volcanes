@@ -53,7 +53,7 @@ from rasterio.mask import mask as rio_mask
 VOLCAN = "Palmares Cenizosa"
 
 # Fecha que quieres extraer del timeseries
-FECHA = "20260911"
+FECHA = "20261021"
 
 # Archivo MintPy
 TIMESERIES = Path(

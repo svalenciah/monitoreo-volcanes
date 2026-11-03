@@ -175,16 +175,15 @@ def procesar(site, path, area, flows, requested, stage, points=None, point_field
     return entry, feature, len(series)
 
 
-def integrar(output, stage, entry, feature):
+def integrar(output, stage, entry):
+    """Integra productos y observaciones; el inventario se sincroniza desde el KMZ."""
     catalog = leer_json(output / 'catalog.json', dict(version=1, volcanes=[]))
-    points = leer_json(output / 'volcanes.geojson', dict(type='FeatureCollection', features=[]))
     existing = next((v for v in catalog['volcanes'] if v['id'] == entry['id']), {})
     dates = {v['fecha']: v for v in existing.get('fechas', [])}
     dates.update({v['fecha']: v for v in entry['fechas']})
     merged = {**existing, **entry, 'fechas': sorted(dates.values(), key=lambda v: v['fecha'], reverse=True)}
     catalog['volcanes'] = [v for v in catalog['volcanes'] if v['id'] != entry['id']] + [merged]
-    points['features'] = [v for v in points['features'] if v.get('properties', {}).get('id') != entry['id']] + [feature]
-    # Primero productos; los índices sólo se actualizan cuando todos se copiaron.
+    # Primero productos; el catálogo sólo se actualiza cuando todos se copiaron.
     for source in stage.rglob('*'):
         if source.is_file():
             destination = output / source.relative_to(stage)
@@ -193,7 +192,6 @@ def integrar(output, stage, entry, feature):
             shutil.copy2(source, temporary)
             temporary.replace(destination)
     guardar_json(output / 'catalog.json', catalog)
-    guardar_json(output / 'volcanes.geojson', points)
 
 
 def carpeta_origen(base, site):
@@ -222,23 +220,15 @@ def carpeta_origen(base, site):
 
 
 def retirar_volcan(output, volcan_id, simular=False):
-    """Retira el ID de los índices web; conserva los productos como respaldo."""
+    """Retira observaciones del catálogo, conservando el edificio y sus archivos."""
     catalog_path = output / 'catalog.json'
-    points_path = output / 'volcanes.geojson'
     catalog = leer_json(catalog_path, dict(version=1, volcanes=[]))
-    points = leer_json(points_path, dict(type='FeatureCollection', features=[]))
     remaining = [v for v in catalog['volcanes'] if v['id'] != volcan_id]
-    features = [v for v in points['features'] if v.get('properties', {}).get('id') != volcan_id]
     catalog_changed = len(remaining) != len(catalog['volcanes'])
-    points_changed = len(features) != len(points['features'])
-    if not simular:
-        if catalog_changed:
-            catalog['volcanes'] = remaining
-            guardar_json(catalog_path, catalog)
-        if points_changed:
-            points['features'] = features
-            guardar_json(points_path, points)
-    return catalog_changed or points_changed
+    if catalog_changed and not simular:
+        catalog['volcanes'] = remaining
+        guardar_json(catalog_path, catalog)
+    return catalog_changed
 
 
 def main():
@@ -276,7 +266,7 @@ def main():
             if folder is None:
                 changed = retirar_volcan(args.salida, site['id'], simular=args.simular)
                 status = ('por_retirar' if args.simular else 'retirado') if changed else 'ausente'
-                print(f'{site["id"]}: {status}; carpeta de origen eliminada.', flush=True)
+                print(f'{site["id"]}: {status}; carpeta de origen eliminada; edificio conservado en el inventario.', flush=True)
                 results.append(dict(id=site['id'], estado=status, motivo='carpeta_origen_eliminada'))
                 continue
             path = folder / 'geo' / config['archivo_h5']
@@ -308,11 +298,11 @@ def main():
             if not args.simular:
                 with tempfile.TemporaryDirectory(prefix='geoportal-lote-') as temporary:
                     stage = Path(temporary)
-                    entry, feature, count = procesar(
+                    entry, _, count = procesar(
                         site, path, area, flows, args.fecha, stage,
                         volcano_points, point_field
                     )
-                    integrar(args.salida, stage, entry, feature)
+                    integrar(args.salida, stage, entry)
                 print(f'  OK: {len(entry["fechas"])} GeoTIFF, {count} puntos temporales.', flush=True)
             results.append(dict(id=site['id'], estado='validado' if args.simular else 'generado'))
         except Exception as error:

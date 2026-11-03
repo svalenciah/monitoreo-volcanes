@@ -55,15 +55,24 @@ class ExportacionTest(unittest.TestCase):
         (output / 'volcanes.geojson').write_text(json.dumps(dict(type='FeatureCollection', features=[
             dict(type='Feature', properties=dict(id='otro'), geometry=None)
         ])))
+        inventory_before = (output / 'volcanes.geojson').read_bytes()
         stage = self.root / 'stage'
         entry, feature, _ = procesar(self.site, self.h5, self.area, None, 'todas', stage)
-        integrar(output, stage, entry, feature)
-        integrar(output, stage, entry, feature)
+        integrar(output, stage, entry)
+        integrar(output, stage, entry)
         catalog = json.loads((output / 'catalog.json').read_text())
         self.assertEqual(len(catalog['volcanes']), 2)
         self.assertEqual(next(v for v in catalog['volcanes'] if v['id']=='sitio')['fechas'],
                          [entry['fechas'][1], entry['fechas'][0], dict(fecha='20251201')])
-        self.assertEqual(len(json.loads((output/'volcanes.geojson').read_text())['features']), 2)
+        self.assertEqual((output / 'volcanes.geojson').read_bytes(), inventory_before)
+
+    def test_generar_observaciones_no_crea_inventario_desde_el_area(self):
+        stage = self.root / 'stage'
+        entry, feature, _ = procesar(self.site, self.h5, self.area, None, 'ultima', stage)
+        output = self.root / 'output'
+        integrar(output, stage, entry)
+        self.assertTrue((output / 'catalog.json').is_file())
+        self.assertFalse((output / 'volcanes.geojson').exists())
 
     def test_rechaza_fecha_ausente_y_mascara_sin_solape(self):
         with self.assertRaisesRegex(ValueError, 'no disponible'):
@@ -138,15 +147,28 @@ class RetiroTest(unittest.TestCase):
         return ([v['id'] for v in value['volcanes']] if file == 'catalog.json'
                 else [v['properties']['id'] for v in value['features']])
 
-    def test_retira_carpeta_eliminada_de_ambos_indices_y_conserva_productos(self):
+    def test_retira_observaciones_y_conserva_edificio_del_inventario_y_productos(self):
+        inventory_before = (self.output / 'volcanes.geojson').read_bytes()
         self.assertEqual(self.run_main('--volcan', 'eliminado'), 0)
-        for file in ('catalog.json', 'volcanes.geojson'):
-            self.assertEqual(self.ids(file), ['activo', 'otro'])
+        self.assertEqual(self.ids('catalog.json'), ['activo', 'otro'])
+        self.assertEqual((self.output / 'volcanes.geojson').read_bytes(), inventory_before)
         self.assertEqual(self.backup.read_text(), '{"serie": []}')
         report = json.loads((self.output / 'reporte_generacion.json').read_text())
         self.assertEqual(report['resultados'][0]['estado'], 'retirado')
         self.assertEqual(self.run_main('--volcan', 'eliminado'), 0)
         self.assertEqual(self.ids('catalog.json'), ['activo', 'otro'])
+        self.assertEqual((self.output / 'volcanes.geojson').read_bytes(), inventory_before)
+
+    def test_edificio_sin_observaciones_permanece_en_inventario(self):
+        catalog_path = self.output / 'catalog.json'
+        catalog = json.loads(catalog_path.read_text())
+        catalog['volcanes'] = [v for v in catalog['volcanes'] if v['id'] != 'eliminado']
+        catalog_path.write_text(json.dumps(catalog))
+        inventory_before = (self.output / 'volcanes.geojson').read_bytes()
+        self.assertEqual(self.run_main('--volcan', 'eliminado'), 0)
+        self.assertEqual((self.output / 'volcanes.geojson').read_bytes(), inventory_before)
+        report = json.loads((self.output / 'reporte_generacion.json').read_text())
+        self.assertEqual(report['resultados'][0]['estado'], 'ausente')
 
     def test_simulacion_no_escribe_y_filtro_no_retira_otros_volcanes(self):
         previous = {p: p.read_bytes() for p in self.output.rglob('*') if p.is_file()}
@@ -158,7 +180,7 @@ class RetiroTest(unittest.TestCase):
     def test_lote_retira_eliminado_pero_conserva_carpeta_activa_sin_hdf5(self):
         self.assertEqual(self.run_main(), 1)
         self.assertEqual(self.ids('catalog.json'), ['activo', 'otro'])
-        self.assertEqual(self.ids('volcanes.geojson'), ['activo', 'otro'])
+        self.assertEqual(self.ids('volcanes.geojson'), ['eliminado', 'activo', 'otro'])
         report = json.loads((self.output / 'reporte_generacion.json').read_text())
         self.assertEqual([v['estado'] for v in report['resultados']], ['retirado', 'error'])
 

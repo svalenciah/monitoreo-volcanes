@@ -6,7 +6,6 @@ import {
     buscarVolcan,
     obtenerFechas,
     buscarObservacion,
-    cargarMetadata,
     cargarArea,
     cargarFlujos,
     cargarEstadisticas,
@@ -45,7 +44,7 @@ async function iniciar() {
         const fechaUrl = parametros.get("fecha");
 
         const catalogo = await cargarCatalogo();
-        actualizarEnlacesVolcanes(catalogo);
+        actualizarSelectorVolcanes(catalogo);
 
         if (!volcanId) {
             await mostrarMapaGeneral(catalogo);
@@ -66,10 +65,10 @@ async function iniciar() {
 }
 
 
-function actualizarEnlacesVolcanes(catalogo) {
-    const contenedor = document.getElementById("site-links");
+function actualizarSelectorVolcanes(catalogo) {
+    const selector = document.getElementById("volcano-select");
 
-    if (!contenedor) {
+    if (!selector) {
         return;
     }
 
@@ -77,12 +76,34 @@ function actualizarEnlacesVolcanes(catalogo) {
         (a, b) => a.nombre.localeCompare(b.nombre, "es")
     );
 
+    selector.replaceChildren();
+    const indicacion = document.createElement("option");
+    indicacion.value = "";
+    indicacion.textContent = volcanes.length ? "Ir a un volcán…" : "Sin volcanes disponibles";
+    indicacion.disabled = true;
+    indicacion.selected = true;
+    selector.appendChild(indicacion);
+
     for (const volcan of volcanes) {
-        const enlace = document.createElement("a");
-        enlace.href = `?volcan=${encodeURIComponent(volcan.id)}`;
-        enlace.textContent = volcan.nombre;
-        contenedor.appendChild(enlace);
+        const opcion = document.createElement("option");
+        opcion.value = volcan.id;
+        opcion.textContent = volcan.nombre;
+        selector.appendChild(opcion);
     }
+
+    const volcanActual = new URLSearchParams(window.location.search).get("volcan");
+    selector.value = volcanes.some(volcan => volcan.id === volcanActual) ? volcanActual : "";
+    selector.disabled = volcanes.length === 0;
+    selector.onchange = () => {
+        if (!selector.value || selector.value === volcanActual) {
+            return;
+        }
+        const url = new URL(window.location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set("volcan", selector.value);
+        window.location.href = url.toString();
+    };
 }
 
 
@@ -145,7 +166,7 @@ async function mostrarMapaGeneral(catalogo) {
 
     colocarTexto(
         "stat-volcanic-buildings",
-        volcanes.features?.length || 0
+        volcanes.features.length
     );
 
     colocarTexto(
@@ -208,40 +229,6 @@ async function mostrarBoletin(
     colocarTexto(
         "volcano-name",
         volcan.nombre
-    );
-
-    // --------------------------------------------------------
-    // Metadatos
-    // --------------------------------------------------------
-
-    const metadata = await cargarMetadata(
-        volcan.metadata
-    );
-
-    colocarTexto(
-        "technical-sensor",
-        metadata.sensor || "--"
-    );
-
-    colocarTexto(
-        "technical-method",
-        metadata.metodo || "--"
-    );
-
-    colocarTexto(
-        "technical-processing",
-        metadata.procesamiento || "--"
-    );
-
-    colocarTexto(
-        "technical-geometry",
-        metadata.geometria || "--"
-    );
-
-    colocarTexto(
-        "technical-note",
-        metadata.nota ||
-        "La información presentada tiene carácter informativo y corresponde a observaciones satelitales de cambios en la superficie."
     );
 
     // --------------------------------------------------------
@@ -462,6 +449,10 @@ async function cargarObservacion(
 // ============================================================
 
 async function mostrarSerieTemporal(volcan) {
+    const botonDescarga = document.getElementById("download-series");
+    botonDescarga.disabled = true;
+    botonDescarga.onclick = null;
+
     const mensaje = document.getElementById(
         "time-series-message"
     );
@@ -500,6 +491,12 @@ async function mostrarSerieTemporal(volcan) {
             return;
         }
 
+        const csv = crearCSVSerieTemporal(serie);
+        if (csv) {
+            botonDescarga.onclick = () => descargarSerieTemporal(volcan.id, csv);
+            botonDescarga.disabled = false;
+        }
+
         if (mensaje) {
             mensaje.hidden = true;
             mensaje.textContent = "";
@@ -533,6 +530,44 @@ async function mostrarSerieTemporal(volcan) {
             "No fue posible cargar la serie temporal."
         );
     }
+}
+
+function crearCSVSerieTemporal(serie) {
+    const observaciones = serie.filter(item =>
+        /^\d{8}$/.test(String(item.fecha ?? "")) &&
+        item.promedio_cm !== null && item.promedio_cm !== "" &&
+        Number.isFinite(Number(item.promedio_cm))
+    ).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+
+    if (!observaciones.length) {
+        return null;
+    }
+
+    const columnas = ["fecha", "promedio_cm", "minimo_cm", "maximo_cm"];
+    const filas = observaciones.map(item => {
+        const fecha = String(item.fecha);
+        const valores = columnas.slice(1).map(campo => {
+            const valor = item[campo];
+            return valor !== null && valor !== "" && Number.isFinite(Number(valor))
+                ? Number(valor)
+                : "";
+        });
+        return [`${fecha.slice(0, 4)}-${fecha.slice(4, 6)}-${fecha.slice(6, 8)}`, ...valores];
+    });
+
+    return [columnas, ...filas].map(fila => fila.join(",")).join("\r\n") + "\r\n";
+}
+
+function descargarSerieTemporal(volcanId, csv) {
+    const archivo = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = `serie_temporal_${volcanId}.csv`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function mostrarMensajeSerie(

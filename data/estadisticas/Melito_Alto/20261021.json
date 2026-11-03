@@ -1,0 +1,48 @@
+{
+  "fecha": "20261021",
+  "unidad": "cm",
+  "pixeles_validos": 1750,
+  "minimo_cm": -1.2149278074502945,
+  "maximo_cm": 5.795645713806152,
+  "promedio_cm": 0.6948252516204125,
+  "mediana_cm": 0.5678058369085193,
+  "desviacion_cm": 0.7841331135823288,
+  "categorias": [
+    {
+      "nombre": "< -6 cm",
+      "pixeles": 0
+    },
+    {
+      "nombre": "-6 a -4 cm",
+      "pixeles": 0
+    },
+    {
+      "nombre": "-4 a -2 cm",
+      "pixeles": 0
+    },
+    {
+      "nombre": "-2 a -1 cm",
+      "pixeles": 7
+    },
+    {
+      "nombre": "-1 a +1 cm",
+      "pixeles": 1328
+    },
+    {
+      "nombre": "+1 a +2 cm",
+      "pixeles": 309
+    },
+    {
+      "nombre": "+2 a +4 cm",
+      "pixeles": 93
+    },
+    {
+      "nombre": "+4 a +6 cm",
+      "pixeles": 13
+    },
+    {
+      "nombre": ">= +6 cm",
+      "pixeles": 0
+    }
+  ]
+}

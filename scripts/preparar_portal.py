@@ -14,7 +14,7 @@ VOLCAN = "Palmares_Cenizosa"
 VOLCAN_ID = "palmares_cenizosa"
 VOLCAN_CARPETA = "Palmares_Cenizosa"
 
-FECHA = "20260911"
+FECHA = "20261021"
 
 BASE = Path(
     "/run/media/spinedas1/Seagate/"

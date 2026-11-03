@@ -48,6 +48,10 @@ Para incorporar puntos añadidos al KMZ, configura las rutas locales en
 python scripts/sincronizar_puntos_kmz.py
 ```
 
+El inventario del mapa se mantiene independiente del procesamiento. Eliminar
+una carpeta de volcán retira sus observaciones del catálogo InSAR y conserva
+el edificio en el mapa. El inventario sólo se actualiza al sincronizar el KMZ.
+
 Para generar productos InSAR y actualizar el catálogo, sigue
 [scripts/README.md](scripts/README.md). La configuración local está excluida de
 Git porque contiene rutas específicas del equipo. Usa
