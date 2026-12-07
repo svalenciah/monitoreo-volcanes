@@ -4,8 +4,8 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SG001",
-        "nombre": "Estación 1",
+        "id": "SG004",
+        "nombre": "Estación 4",
         "volcan_id": "el_aburrido"
       },
       "geometry": {
@@ -19,8 +19,8 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SG002",
-        "nombre": "Estación 2",
+        "id": "SG005",
+        "nombre": "Estación 5",
         "volcan_id": "el_aburrido"
       },
       "geometry": {
@@ -34,8 +34,8 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SG003",
-        "nombre": "Estación 3",
+        "id": "SG006",
+        "nombre": "Estación 6",
         "volcan_id": "el_aburrido"
       },
       "geometry": {
@@ -49,8 +49,8 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SG004",
-        "nombre": "Estación 4",
+        "id": "SG001",
+        "nombre": "Estación 1",
         "volcan_id": "las_changas"
       },
       "geometry": {
@@ -64,8 +64,8 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SG005",
-        "nombre": "Estación 5",
+        "id": "SG002",
+        "nombre": "Estación 2",
         "volcan_id": "las_changas"
       },
       "geometry": {
@@ -79,8 +79,8 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "SG006",
-        "nombre": "Estación 6",
+        "id": "SG003",
+        "nombre": "Estación 3",
         "volcan_id": "las_changas"
       },
       "geometry": {
