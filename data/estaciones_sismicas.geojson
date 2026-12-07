@@ -4,7 +4,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "EST001",
+        "id": "SG001",
         "nombre": "Estación 1",
         "volcan_id": "el_aburrido"
       },
@@ -19,7 +19,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "EST002",
+        "id": "SG002",
         "nombre": "Estación 2",
         "volcan_id": "el_aburrido"
       },
@@ -34,7 +34,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "EST003",
+        "id": "SG003",
         "nombre": "Estación 3",
         "volcan_id": "el_aburrido"
       },
@@ -43,6 +43,51 @@
         "coordinates": [
           -76.45736225,
           8.34185873
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "SG004",
+        "nombre": "Estación 4",
+        "volcan_id": "las_changas"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.575046,
+          8.548983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "SG005",
+        "nombre": "Estación 5",
+        "volcan_id": "las_changas"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.574789,
+          8.547549
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "SG006",
+        "nombre": "Estación 6",
+        "volcan_id": "las_changas"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.575916,
+          8.548578
         ]
       }
     }

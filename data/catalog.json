@@ -2,9 +2,64 @@
   "version": 1,
   "volcanes": [
     {
+      "id": "el_aburrido",
+      "nombre": "El Aburrido",
+      "metadata": "./data/metadata/El_Aburrido.json",
+      "area": "./data/areas/El_Aburrido.geojson",
+      "flujos": "./data/flujos/El_Aburrido.geojson",
+      "serie": "./data/series/El_Aburrido.json",
+      "fechas": [
+        {
+          "fecha": "20261121",
+          "raster": "./data/rasters/El_Aburrido/20261121.tif",
+          "estadisticas": "./data/estadisticas/El_Aburrido/20261121.json"
+        },
+        {
+          "fecha": "20261020",
+          "raster": "./data/rasters/El_Aburrido/20261020.tif",
+          "estadisticas": "./data/estadisticas/El_Aburrido/20261020.json"
+        },
+        {
+          "fecha": "20260910",
+          "raster": "./data/rasters/El_Aburrido/20260910.tif",
+          "estadisticas": "./data/estadisticas/El_Aburrido/20260910.json"
+        }
+      ]
+    },
+    {
+      "id": "san_rafael",
+      "nombre": "San Rafael",
+      "fechas": [
+        {
+          "fecha": "20261121",
+          "raster": "./data/rasters/San_Rafael/20261121.tif",
+          "estadisticas": "./data/estadisticas/San_Rafael/20261121.json"
+        },
+        {
+          "fecha": "20261020",
+          "raster": "./data/rasters/San_Rafael/20261020.tif",
+          "estadisticas": "./data/estadisticas/San_Rafael/20261020.json"
+        },
+        {
+          "fecha": "20260910",
+          "raster": "./data/rasters/San_Rafael/20260910.tif",
+          "estadisticas": "./data/estadisticas/San_Rafael/20260910.json"
+        }
+      ],
+      "metadata": "./data/metadata/San_Rafael.json",
+      "area": "./data/areas/San_Rafael.geojson",
+      "serie": "./data/series/San_Rafael.json",
+      "flujos": "./data/flujos/San_Rafael.geojson"
+    },
+    {
       "id": "cienaguita",
       "nombre": "Cienaguita",
       "fechas": [
+        {
+          "fecha": "20261122",
+          "raster": "./data/rasters/Cienaguita/20261122.tif",
+          "estadisticas": "./data/estadisticas/Cienaguita/20261122.json"
+        },
         {
           "fecha": "20261021",
           "raster": "./data/rasters/Cienaguita/20261021.tif",
@@ -30,6 +85,11 @@
       "serie": "./data/series/Las_Changas.json",
       "fechas": [
         {
+          "fecha": "20261122",
+          "raster": "./data/rasters/Las_Changas/20261122.tif",
+          "estadisticas": "./data/estadisticas/Las_Changas/20261122.json"
+        },
+        {
           "fecha": "20261021",
           "raster": "./data/rasters/Las_Changas/20261021.tif",
           "estadisticas": "./data/estadisticas/Las_Changas/20261021.json"
@@ -45,6 +105,11 @@
       "id": "las_platas_i",
       "nombre": "Las Platas",
       "fechas": [
+        {
+          "fecha": "20261122",
+          "raster": "./data/rasters/Las_Platas_I/20261122.tif",
+          "estadisticas": "./data/estadisticas/Las_Platas_I/20261122.json"
+        },
         {
           "fecha": "20261021",
           "raster": "./data/rasters/Las_Platas_I/20261021.tif",
@@ -66,6 +131,11 @@
       "nombre": "Las Platas II",
       "fechas": [
         {
+          "fecha": "20261122",
+          "raster": "./data/rasters/Las_Platas_II/20261122.tif",
+          "estadisticas": "./data/estadisticas/Las_Platas_II/20261122.json"
+        },
+        {
           "fecha": "20261021",
           "raster": "./data/rasters/Las_Platas_II/20261021.tif",
           "estadisticas": "./data/estadisticas/Las_Platas_II/20261021.json"
@@ -85,6 +155,11 @@
       "nombre": "Melito Alto",
       "fechas": [
         {
+          "fecha": "20261122",
+          "raster": "./data/rasters/Melito_Alto/20261122.tif",
+          "estadisticas": "./data/estadisticas/Melito_Alto/20261122.json"
+        },
+        {
           "fecha": "20261021",
           "raster": "./data/rasters/Melito_Alto/20261021.tif",
           "estadisticas": "./data/estadisticas/Melito_Alto/20261021.json"
@@ -103,6 +178,11 @@
       "id": "palmares_cenizosa",
       "nombre": "Palmares Cenizosa",
       "fechas": [
+        {
+          "fecha": "20261122",
+          "raster": "./data/rasters/Palmares_Cenizosa/20261122.tif",
+          "estadisticas": "./data/estadisticas/Palmares_Cenizosa/20261122.json"
+        },
         {
           "fecha": "20261021",
           "raster": "./data/rasters/Palmares_Cenizosa/20261021.tif",
@@ -124,6 +204,11 @@
       "nombre": "San Juancito",
       "fechas": [
         {
+          "fecha": "20261122",
+          "raster": "./data/rasters/San_Juancito/20261122.tif",
+          "estadisticas": "./data/estadisticas/San_Juancito/20261122.json"
+        },
+        {
           "fecha": "20261021",
           "raster": "./data/rasters/San_Juancito/20261021.tif",
           "estadisticas": "./data/estadisticas/San_Juancito/20261021.json"
@@ -138,46 +223,6 @@
       "area": "./data/areas/San_Juancito.geojson",
       "serie": "./data/series/San_Juancito.json",
       "flujos": "./data/flujos/San_Juancito.geojson"
-    },
-    {
-      "id": "el_aburrido",
-      "nombre": "El Aburrido",
-      "metadata": "./data/metadata/El_Aburrido.json",
-      "area": "./data/areas/El_Aburrido.geojson",
-      "flujos": "./data/flujos/El_Aburrido.geojson",
-      "serie": "./data/series/El_Aburrido.json",
-      "fechas": [
-        {
-          "fecha": "20261020",
-          "raster": "./data/rasters/El_Aburrido/20261020.tif",
-          "estadisticas": "./data/estadisticas/El_Aburrido/20261020.json"
-        },
-        {
-          "fecha": "20260910",
-          "raster": "./data/rasters/El_Aburrido/20260910.tif",
-          "estadisticas": "./data/estadisticas/El_Aburrido/20260910.json"
-        }
-      ]
-    },
-    {
-      "id": "san_rafael",
-      "nombre": "San Rafael",
-      "fechas": [
-        {
-          "fecha": "20261020",
-          "raster": "./data/rasters/San_Rafael/20261020.tif",
-          "estadisticas": "./data/estadisticas/San_Rafael/20261020.json"
-        },
-        {
-          "fecha": "20260910",
-          "raster": "./data/rasters/San_Rafael/20260910.tif",
-          "estadisticas": "./data/estadisticas/San_Rafael/20260910.json"
-        }
-      ],
-      "metadata": "./data/metadata/San_Rafael.json",
-      "area": "./data/areas/San_Rafael.geojson",
-      "serie": "./data/series/San_Rafael.json",
-      "flujos": "./data/flujos/San_Rafael.geojson"
     }
   ]
 }
